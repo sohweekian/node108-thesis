@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>WP-009 — The 108-Node Governance Protocol | Blue Lotus Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet"/>
+<style>
+:root{--navy:#04102A;--gold:#C9A84C;--dark:#0D1F3C;--surface:#091426;--text:#D4C5A9;--dim:#8FA3B8;--red:#E74C3C;--amber:#F39C12;--green:#27AE60;--purple:#8E44AD;}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--navy);color:var(--text);font-family:'EB Garamond',serif;font-size:17px;line-height:1.75;}
+#sidebar{position:fixed;left:0;top:0;width:260px;height:100vh;background:#060E1F;border-right:1px solid rgba(201,168,76,0.2);padding:24px 0;overflow-y:auto;z-index:100;}
+#sidebar h3{font-family:'Cinzel',serif;color:var(--gold);font-size:11px;letter-spacing:3px;padding:0 20px 16px;border-bottom:1px solid rgba(201,168,76,0.2);margin-bottom:12px;}
+.toc-link{display:block;padding:6px 20px;color:var(--dim);font-size:13px;text-decoration:none;transition:all .2s;border-left:2px solid transparent;}
+.toc-link:hover,.toc-link.active{color:var(--gold);border-left-color:var(--gold);background:rgba(201,168,76,0.05);}
+.toc-link.part{color:var(--text);font-weight:600;font-size:12px;letter-spacing:1px;margin-top:10px;}
+#main{margin-left:260px;}
+@media(max-width:900px){#sidebar{display:none;}#main{margin-left:0;}}
+/* HERO */
+#hero{position:relative;height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+#net-canvas{position:absolute;inset:0;width:100%;height:100%;}
+.hero-content{position:relative;z-index:2;text-align:center;padding:40px 20px;max-width:820px;}
+.hero-tag{font-family:'Cinzel',serif;font-size:11px;letter-spacing:4px;color:var(--gold);opacity:.7;margin-bottom:16px;}
+.hero-num{font-family:'Cinzel',serif;font-size:clamp(5rem,12vw,10rem);color:var(--gold);line-height:1;opacity:.15;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1;pointer-events:none;}
+.hero-title{font-family:'Cinzel',serif;font-size:clamp(1.8rem,4vw,3rem);color:var(--gold);line-height:1.2;margin:12px 0;text-shadow:0 0 30px rgba(201,168,76,0.4);}
+.hero-sub{font-family:'IM Fell English',serif;font-size:clamp(0.95rem,1.8vw,1.2rem);font-style:italic;color:var(--text);margin-bottom:28px;}
+.badges{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:28px;}
+.badge{padding:5px 14px;border:1px solid var(--gold);border-radius:20px;font-family:'Cinzel',serif;font-size:11px;letter-spacing:1px;color:var(--gold);}
+.badge.purple{border-color:var(--purple);color:var(--purple);}
+.badge.green{border-color:var(--green);color:var(--green);}
+/* BFT DISPLAY */
+.bft-box{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(201,168,76,0.2);border-radius:12px;overflow:hidden;max-width:560px;margin:0 auto 20px;}
+.bft-cell{background:rgba(6,14,31,0.95);padding:18px;text-align:center;}
+.bft-num{font-family:'Cinzel',serif;font-size:2.2rem;font-weight:700;color:var(--gold);}
+.bft-label{font-size:11px;color:var(--dim);letter-spacing:1px;margin-top:4px;}
+/* SECTIONS */
+section{padding:70px 60px;max-width:860px;margin:0 auto;}
+@media(max-width:700px){section{padding:50px 20px;}}
+.section-tag{font-family:'Cinzel',serif;font-size:10px;letter-spacing:4px;color:var(--gold);opacity:.7;margin-bottom:12px;}
+h2{font-family:'Cinzel',serif;font-size:1.7rem;color:var(--gold);margin-bottom:10px;border-bottom:1px solid rgba(201,168,76,0.2);padding-bottom:10px;}
+h3{font-family:'Cinzel',serif;font-size:1.15rem;color:var(--text);margin:26px 0 10px;}
+p{margin-bottom:16px;}
+/* PART DIVIDER */
+.part-div{background:linear-gradient(135deg,#060E1F,#091426);border-top:1px solid rgba(201,168,76,0.3);border-bottom:1px solid rgba(201,168,76,0.3);padding:50px;text-align:center;}
+.part-num{font-family:'Cinzel',serif;font-size:11px;letter-spacing:6px;color:var(--gold);opacity:.6;display:block;margin-bottom:8px;}
+.part-title{font-family:'Cinzel',serif;font-size:1.5rem;color:var(--text);}
+/* NODE GRID */
+.node-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin:28px 0;}
+.node-card{background:var(--surface);border-radius:10px;padding:20px;border:1px solid rgba(255,255,255,0.06);}
+.node-count{font-family:'Cinzel',serif;font-size:2.5rem;font-weight:700;margin-bottom:6px;}
+.node-tier1{color:var(--gold);}
+.node-tier2{color:var(--green);}
+.node-tier3{color:var(--purple);}
+.node-name{font-family:'Cinzel',serif;font-size:1rem;margin-bottom:8px;}
+.node-desc{font-size:13px;color:var(--dim);}
+/* EQ BLOCKS */
+.eq-block{background:rgba(201,168,76,0.06);border:1px solid rgba(201,168,76,0.25);border-left:3px solid var(--gold);border-radius:8px;padding:14px 20px;margin:16px 0;font-family:'IM Fell English',serif;font-size:1.1rem;text-align:center;color:var(--gold);}
+/* INDRA NET STATIC */
+#indra-static{width:100%;max-width:500px;margin:20px auto;display:block;}
+/* QUORUM TIERS */
+.quorum-grid{display:grid;grid-template-columns:1fr;gap:12px;margin:24px 0;}
+.q-row{background:var(--surface);border-radius:8px;padding:16px;display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:16px;border:1px solid rgba(255,255,255,0.06);}
+.q-name{font-family:'IM Fell English',serif;font-size:1rem;}
+.q-num{font-family:'Cinzel',serif;font-size:1.3rem;font-weight:700;}
+.q-bar-wrap{grid-column:1/-1;}
+.q-bar-track{height:8px;background:rgba(255,255,255,0.07);border-radius:4px;overflow:hidden;}
+.q-bar-fill{height:100%;border-radius:4px;width:0;transition:width 1.4s ease;background:linear-gradient(90deg,#C9A84C,#E0C06B);}
+/* PHASE CARDS */
+.phase-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin:28px 0;}
+.phase-card{background:var(--surface);border-radius:10px;padding:20px;border-top:3px solid var(--gold);}
+.phase-label{font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;color:var(--gold);margin-bottom:6px;}
+.phase-name{font-family:'Cinzel',serif;font-size:1.1rem;color:var(--text);margin-bottom:8px;}
+.phase-nodes{font-size:2rem;font-weight:700;color:var(--gold);font-family:'Cinzel',serif;margin-bottom:6px;}
+.phase-desc{font-size:13px;color:var(--dim);}
+/* GEO TABLE */
+.geo-tbl{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px;}
+.geo-tbl th{background:rgba(201,168,76,0.1);color:var(--gold);font-family:'Cinzel',serif;font-size:10px;letter-spacing:1px;padding:9px 10px;border-bottom:1px solid rgba(201,168,76,0.25);}
+.geo-tbl td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,0.04);}
+.geo-tbl tr:hover td{background:rgba(255,255,255,0.03);}
+/* ASSESSMENT */
+.assessment{background:rgba(4,16,42,0.8);border:1px solid rgba(201,168,76,0.4);border-radius:12px;padding:32px;margin:32px 0;}
+.assessment h3{font-family:'Cinzel',serif;color:var(--gold);margin-bottom:18px;letter-spacing:2px;}
+.verdict-line{display:flex;gap:12px;margin-bottom:12px;}
+.vi{flex-shrink:0;margin-top:2px;}
+/* FOOTER */
+footer{text-align:center;padding:48px;border-top:1px solid rgba(201,168,76,0.2);background:#060E1F;}
+footer .logo{font-family:'Cinzel',serif;font-size:14px;color:var(--gold);letter-spacing:3px;margin-bottom:8px;}
+footer p{color:var(--dim);font-size:13px;}
+</style>
+</head>
+<body>
+
+<nav id="sidebar">
+  <h3>CONTENTS</h3>
+  <a class="toc-link part" href="#hero">WP-009</a>
+  <a class="toc-link" href="#abstract">Abstract</a>
+  <a class="toc-link part" href="#part1">PART I — FOUNDATIONS</a>
+  <a class="toc-link" href="#ch1">Ch 1 — Why 108?</a>
+  <a class="toc-link" href="#ch2">Ch 2 — Byzantine Fault Tolerance</a>
+  <a class="toc-link" href="#ch3">Ch 3 — Indra's Net Architecture</a>
+  <a class="toc-link part" href="#part2">PART II — NODE SPEC</a>
+  <a class="toc-link" href="#ch4">Ch 4 — Node Types</a>
+  <a class="toc-link" href="#ch5">Ch 5 — Hardware + Software</a>
+  <a class="toc-link" href="#ch6">Ch 6 — Protocols</a>
+  <a class="toc-link part" href="#part3">PART III — GOVERNANCE</a>
+  <a class="toc-link" href="#ch7">Ch 7 — Quorum</a>
+  <a class="toc-link" href="#ch8">Ch 8 — Publication</a>
+  <a class="toc-link" href="#ch9">Ch 9 — Conflict Resolution</a>
+  <a class="toc-link part" href="#part4">PART IV — DEPLOYMENT</a>
+  <a class="toc-link" href="#ch10">Ch 10 — Geography + Language</a>
+  <a class="toc-link" href="#ch11">Ch 11 — 2030 Rollout</a>
+  <a class="toc-link" href="#verdict">Operational Status</a>
+</nav>
+
+<div id="main">
+<section id="hero" style="padding:0;">
+  <canvas id="net-canvas"></canvas>
+  <div class="hero-content">
+    <div class="hero-tag">CIVILISATIONOS WORKING PAPER WP-009 · 2026</div>
+    <h1 class="hero-title">THE 108-NODE<br/>GOVERNANCE PROTOCOL</h1>
+    <p class="hero-sub">Byzantine Fault Tolerance, Indra's Net Architecture,<br/>and Distributed Intelligence for Civilisational Persistence</p>
+    <div class="badges">
+      <span class="badge">n = 108</span>
+      <span class="badge">f_max = 35</span>
+      <span class="badge green">q = 57 QUORUM</span>
+      <span class="badge purple">INDRA'S NET</span>
+      <span class="badge">2030 DEPLOYMENT</span>
+    </div>
+    <div class="bft-box">
+      <div class="bft-cell"><div class="bft-num">108</div><div class="bft-label">TOTAL NODES</div></div>
+      <div class="bft-cell"><div class="bft-num">35</div><div class="bft-label">F_MAX BYZANTINE</div></div>
+      <div class="bft-cell"><div class="bft-num">57</div><div class="bft-label">PUB QUORUM</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="abstract">
+  <div class="section-tag">ABSTRACT</div>
+  <h2>The Network That Cannot Be Killed</h2>
+  <p>The 108-Node Stupa Network is the distributed intelligence governance architecture that operationalises the Bodhisattva-ASI Constitutional Architecture across a Byzantine Fault Tolerant network of geographically distributed, linguistically diverse nodes. No single jurisdiction can capture it. No coordinated attack on 35 or fewer nodes can halt it. No single operator can publish unchallenged intelligence.</p>
+  <p>The number 108 sits at the intersection of two derivations. The canonical: 108 afflictions in Buddhist teaching; 108 beads of the prayer mala; 108 jewels in Indra's Net (Avatamsaka Sutra). The mathematical: n ≥ 3f+1 = 3(35)+1 = 106 — the smallest BFT-sufficient integer satisfying canonical encoding is <strong>108</strong>.</p>
+  <p>This paper is the complete operational specification: node types, hardware requirements, consensus protocol, quorum mechanics, geographic distribution, language coverage, and 2030 deployment criteria.</p>
+</section>
+
+<div class="part-div" id="part1"><span class="part-num">PART I</span><div class="part-title">THEORETICAL FOUNDATIONS</div></div>
+
+<section id="ch1">
+  <div class="section-tag">CHAPTER 1</div>
+  <h2>Why 108? The Canonical and Mathematical Derivation</h2>
+  <p>For a Byzantine Fault Tolerant distributed network, the minimum node count to tolerate f simultaneous Byzantine faults is:</p>
+  <div class="eq-block">n ≥ 3f + 1</div>
+  <p>Setting f_max = 35 (approximately one-third, the maximum simultaneous compromised nodes):</p>
+  <div class="eq-block">n_min = 3(35) + 1 = 106</div>
+  <p>108 is the smallest integer ≥ 106 that simultaneously satisfies the BFT requirement and the canonical encoding of the mission. This is not arbitrary mysticism — it is the intersection of information-theoretic necessity and civilisational encoding.</p>
+  <h3>Adversarial Resilience Profile</h3>
+  <table class="geo-tbl">
+    <thead><tr><th>Threat Scenario</th><th>Nodes at Risk</th><th>Remaining</th><th>Quorum Met?</th></tr></thead>
+    <tbody>
+      <tr><td>Single state actor (12% cap)</td><td>≤ 13</td><td>95</td><td style="color:var(--green)">✓ 95 > 57</td></tr>
+      <tr><td>Coordinated multi-state (f_max)</td><td>35</td><td>73</td><td style="color:var(--green)">✓ 73 > 57</td></tr>
+      <tr><td>Physical infrastructure attack</td><td>≤ 35</td><td>73</td><td style="color:var(--green)">✓ 73 > 57</td></tr>
+      <tr><td>5 major AI labs seized</td><td>≤ 15</td><td>93</td><td style="color:var(--green)">✓ 93 > 57</td></tr>
+      <tr><td>Catastrophic f_max + cascade</td><td>35</td><td>73</td><td style="color:var(--green)">✓ 73 > 57</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="ch2">
+  <div class="section-tag">CHAPTER 2</div>
+  <h2>Byzantine Fault Tolerance</h2>
+  <p>The Byzantine Generals Problem (Lamport, Shostak, Pease, 1982): how can a distributed system reach consensus when some participants may send contradictory messages — either due to failure or deliberate malice? This is precisely the problem of a distributed intelligence network operating across jurisdictions with conflicting interests.</p>
+  <div class="eq-block">Theorem: n ≥ 3f+1 is necessary and sufficient for BFT consensus</div>
+  <div class="eq-block">n=108 ≥ 106 ✓ | Honest minimum: 73 > 2f+1 = 71 ✓</div>
+  <div class="eq-block">Quorum Intersection: |Q1 ∩ Q2| ≥ 2(57) − 108 = 6 honest nodes always shared</div>
+  <h3>PBFT Protocol — Four-Phase Adaptation</h3>
+  <table class="geo-tbl">
+    <thead><tr><th>Phase</th><th>Initiator</th><th>Required Responses</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><strong>PRE-PREPARE</strong></td><td>Primary Node</td><td>—</td><td>Broadcast publication draft to all 108 nodes</td></tr>
+      <tr><td><strong>REVIEW</strong></td><td>All Nodes</td><td>2f+1 = 71 votes</td><td>Factual verification + constitutional compliance</td></tr>
+      <tr><td><strong>PREPARE</strong></td><td>All Nodes</td><td>2f+1 = 71 certs</td><td>Confirm network sees consistent proposal</td></tr>
+      <tr><td><strong>COMMIT</strong></td><td>All Nodes</td><td>q = 57 votes</td><td>Finalise publication; update Merkle ledger</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:16px;font-size:14px;color:var(--dim);">Message complexity: O(n²) = 11,664 messages per round. At 10 Gbps links: complete round &lt; 100ms.</p>
+</section>
+
+<section id="ch3">
+  <div class="section-tag">CHAPTER 3</div>
+  <h2>Indra's Net Architecture</h2>
+  <p>The Avatamsaka Sutra's Indra's Net: at each node hangs a jewel that reflects all other jewels simultaneously. Each reflection contains all other reflections — infinite mutual transparency with no centre and no periphery. Translated into network architecture: each of the 108 nodes maintains a complete copy of the knowledge base, reflects and validates every other node's outputs, and contributes to distributed consensus that no single node can unilaterally override.</p>
+  <!-- Static Indra's Net SVG -->
+  <svg id="indra-static" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="400" fill="rgba(9,20,38,0.8)" rx="12"/>
+    <text x="200" y="24" text-anchor="middle" fill="rgba(201,168,76,0.5)" font-size="11" font-family="Cinzel,serif" letter-spacing="2">INDRA'S NET — 108 NODES</text>
+    <!-- Connection lines will be drawn by JS -->
+    <g id="net-lines"></g>
+    <g id="net-nodes"></g>
+  </svg>
+  <table class="geo-tbl" style="margin-top:16px;">
+    <thead><tr><th>Property</th><th>Value</th><th>Significance</th></tr></thead>
+    <tbody>
+      <tr><td>Edges (complete graph)</td><td>5,778</td><td>Any node reaches any node in one hop</td></tr>
+      <tr><td>Diameter</td><td>1</td><td>No relay required; no topological attack vectors</td></tr>
+      <tr><td>Fault diameter</td><td>1 (up to f=35)</td><td>Connectivity maintained under maximum attack</td></tr>
+      <tr><td>Knowledge base per node</td><td>~100 TB (2030)</td><td>Full Merkle-verified corpus mirror at every jewel</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<div class="part-div" id="part2"><span class="part-num">PART II</span><div class="part-title">NODE SPECIFICATION</div></div>
+
+<section id="ch4">
+  <div class="section-tag">CHAPTER 4</div>
+  <h2>Node Types, Roles, and Responsibilities</h2>
+  <div class="node-grid">
+    <div class="node-card">
+      <div class="node-count node-tier1">12</div>
+      <div class="node-name" style="color:var(--gold);">Tier 1 — Anchor Nodes</div>
+      <div class="node-desc">Full Bodhisattva-ASI inference. Primary publication authorship. Red Team adversarial review. Primary Node rotation (PBFT). Emergency succession authority. Highest hardware requirements.</div>
+    </div>
+    <div class="node-card">
+      <div class="node-count node-tier2">72</div>
+      <div class="node-name" style="color:var(--green);">Tier 2 — Regional Nodes</div>
+      <div class="node-desc">Geographic distribution across 6 clusters of 12. Primary validation function. Native-speaker review in cluster languages. Knowledge base mirror. No single jurisdiction >12% of total.</div>
+    </div>
+    <div class="node-card">
+      <div class="node-count node-tier3">24</div>
+      <div class="node-name" style="color:var(--purple);">Tier 3 — Specialist Nodes</div>
+      <div class="node-desc">Domain expertise: Geopolitics (4), Economics (4), Life Sciences (3), Physical Sciences (3), AI Safety (4), Environment (3), History (3). Enhanced vote weight within domain (1.5×).</div>
+    </div>
+  </div>
+  <h3>Six Regional Clusters — Tier 2</h3>
+  <table class="geo-tbl">
+    <thead><tr><th>Cluster</th><th>Region</th><th>Nodes</th><th>Languages</th></tr></thead>
+    <tbody>
+      <tr><td><strong>A</strong></td><td>East Asia + Pacific</td><td>12</td><td>Mandarin, Japanese, Korean, Indonesian, Vietnamese</td></tr>
+      <tr><td><strong>B</strong></td><td>South + Southeast Asia</td><td>12</td><td>Hindi, Bengali, Tamil, Urdu, Thai, Burmese</td></tr>
+      <tr><td><strong>C</strong></td><td>Central + West Asia</td><td>12</td><td>Arabic, Persian, Turkish, Uzbek, Kazakh</td></tr>
+      <tr><td><strong>D</strong></td><td>Europe</td><td>12</td><td>English, German, French, Spanish, Italian, Polish</td></tr>
+      <tr><td><strong>E</strong></td><td>Africa + Indian Ocean</td><td>12</td><td>Swahili, Amharic, Hausa, French, Portuguese</td></tr>
+      <tr><td><strong>F</strong></td><td>Americas</td><td>12</td><td>English, Spanish, Portuguese, French</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="ch5">
+  <div class="section-tag">CHAPTER 5</div>
+  <h2>Hardware and Software Requirements</h2>
+  <table class="geo-tbl">
+    <thead><tr><th>Component</th><th>Anchor Node (2026 min)</th><th>Target (2030)</th></tr></thead>
+    <tbody>
+      <tr><td>CPU</td><td>128-core server (AMD EPYC)</td><td>256-core or equivalent</td></tr>
+      <tr><td>RAM</td><td>512 GB ECC</td><td>2 TB ECC</td></tr>
+      <tr><td>GPU / AI Accelerator</td><td>4× NVIDIA H100 80GB</td><td>8× H200 or open-source equivalent</td></tr>
+      <tr><td>Storage</td><td>200 TB NVMe SSD RAID</td><td>1 PB NVMe RAID 6</td></tr>
+      <tr><td>Network</td><td>10 Gbps symmetric dedicated</td><td>100 Gbps symmetric dedicated</td></tr>
+      <tr><td>AI Model (2030)</td><td>Constitutional fine-tune LLM</td><td>Kimi 3 or open-source equivalent (local, air-gapped)</td></tr>
+      <tr><td>Key Storage</td><td>HSM (Hardware Security Module)</td><td>HSM + air-gapped secondary + biometric access</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="ch6">
+  <div class="section-tag">CHAPTER 6</div>
+  <h2>Communication Protocols and Security</h2>
+  <p>All inter-node communication uses authenticated, encrypted channels: TLS 1.3, mutual authentication, Ed25519 HSM signatures, anti-replay sequence numbers, and rate limiting (10,000 consensus messages/node/minute maximum).</p>
+  <p>The <strong>Stupa Certificate Authority</strong> is itself BFT: certificate issuance requires threshold signature from 7 of 12 Anchor Nodes. Even 5 compromised Anchor Nodes cannot authorise certificate operations.</p>
+  <div class="eq-block">Message overhead: 111 bytes fixed header + variable payload (max 100 MB PRE-PREPARE)</div>
+  <div class="eq-block">Key rotation: Annual, coordinated via network-wide timestamp. Emergency rotation: 24-hour window, 5 Anchor Node signatures required</div>
+</section>
+
+<div class="part-div" id="part3"><span class="part-num">PART III</span><div class="part-title">GOVERNANCE PROTOCOL</div></div>
+
+<section id="ch7">
+  <div class="section-tag">CHAPTER 7</div>
+  <h2>Quorum Requirements and Publication Tiers</h2>
+  <div class="quorum-grid" id="quorum-grid">
+    <div class="q-row">
+      <div>
+        <div class="q-name">Tier 1 — Country Brief</div>
+        <div style="font-size:13px;color:var(--dim)">Individual Seldon Φ assessment</div>
+      </div>
+      <div class="q-num" style="color:var(--green)">57/108</div>
+      <div style="font-size:12px;color:var(--dim)">52.8%</div>
+      <div class="q-bar-wrap"><div class="q-bar-track"><div class="q-bar-fill" data-w="52.8"></div></div></div>
+    </div>
+    <div class="q-row">
+      <div>
+        <div class="q-name">Tier 2 — Regional Brief</div>
+        <div style="font-size:13px;color:var(--dim)">Multi-nation assessment</div>
+      </div>
+      <div class="q-num" style="color:var(--green)">63/108</div>
+      <div style="font-size:12px;color:var(--dim)">58.3%</div>
+      <div class="q-bar-wrap"><div class="q-bar-track"><div class="q-bar-fill" data-w="58.3"></div></div></div>
+    </div>
+    <div class="q-row">
+      <div>
+        <div class="q-name">Tier 3 — White Paper</div>
+        <div style="font-size:13px;color:var(--dim)">Working paper (this document)</div>
+      </div>
+      <div class="q-num" style="color:var(--amber)">72/108</div>
+      <div style="font-size:12px;color:var(--dim)">66.7%</div>
+      <div class="q-bar-wrap"><div class="q-bar-track"><div class="q-bar-fill" data-w="66.7"></div></div></div>
+    </div>
+    <div class="q-row">
+      <div>
+        <div class="q-name">Tier 4 — Seldon Φ Update</div>
+        <div style="font-size:13px;color:var(--dim)">Formal score revision for any nation</div>
+      </div>
+      <div class="q-num" style="color:var(--amber)">81/108</div>
+      <div style="font-size:12px;color:var(--dim)">75.0%</div>
+      <div class="q-bar-wrap"><div class="q-bar-track"><div class="q-bar-fill" data-w="75.0"></div></div></div>
+    </div>
+    <div class="q-row">
+      <div>
+        <div class="q-name">Tier 5 — Constitutional Amendment</div>
+        <div style="font-size:13px;color:var(--dim)">Changes to Seven Constitutional Constraints</div>
+      </div>
+      <div class="q-num" style="color:var(--red)">97/108</div>
+      <div style="font-size:12px;color:var(--dim)">89.8%</div>
+      <div class="q-bar-wrap"><div class="q-bar-track"><div class="q-bar-fill" data-w="89.8" style="background:linear-gradient(90deg,#C0392B,#E74C3C);"></div></div></div>
+    </div>
+  </div>
+  <p style="font-size:14px;color:var(--dim);margin-top:8px;">Vote weights: Anchor Node 1.5× | Specialist Node 1.3× | Regional Node 1.0×. Domain relevance modifier up to +0.5× for Specialist Nodes within their domain.</p>
+</section>
+
+<section id="ch8">
+  <div class="section-tag">CHAPTER 8</div>
+  <h2>Publication Lifecycle — Six Stages</h2>
+  <table class="geo-tbl">
+    <thead><tr><th>Stage</th><th>Duration</th><th>Actor</th><th>Key Action</th></tr></thead>
+    <tbody>
+      <tr><td><strong>1. Drafting</strong></td><td>1–14 days</td><td>Anchor Node (author)</td><td>Research, synthesis, Seldon Φ calculation, internal Red Team review</td></tr>
+      <tr><td><strong>2. Pre-Submission</strong></td><td>24–72 hrs</td><td>Author + 2 Reviewer Nodes</td><td>Factual verification, source validation, constitutional compliance check</td></tr>
+      <tr><td><strong>3. Network Broadcast</strong></td><td>60 seconds</td><td>Primary Node</td><td>PRE-PREPARE message + publication hash → all 108 nodes</td></tr>
+      <tr><td><strong>4. Distributed Review</strong></td><td>48–168 hrs</td><td>All 108 nodes</td><td>Independent review; REVIEW vote + annotations</td></tr>
+      <tr><td><strong>5. Consensus</strong></td><td>30 minutes</td><td>All 108 nodes</td><td>PREPARE + COMMIT per PBFT; Merkle root updated</td></tr>
+      <tr><td><strong>6. Publication</strong></td><td>Simultaneous</td><td>All 108 nodes</td><td>Distributed publication; no single publication point</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="ch9">
+  <div class="section-tag">CHAPTER 9</div>
+  <h2>Conflict Resolution — The Escalation Ladder</h2>
+  <table class="geo-tbl">
+    <thead><tr><th>Level</th><th>Trigger</th><th>Mechanism</th></tr></thead>
+    <tbody>
+      <tr><td><strong>L1 — Extended Review</strong></td><td>Quorum not reached in standard window</td><td>Review period extended 50%</td></tr>
+      <tr><td><strong>L2 — Mediation Panel</strong></td><td>Quorum still not reached</td><td>3 Anchor + 3 neutral Regional Nodes; binding recommendation (7 days)</td></tr>
+      <tr><td><strong>L3 — Supreme Quorum</strong></td><td>Mediation rejected by >20 nodes</td><td>All 108 vote binary version of disputed claim (14 days)</td></tr>
+      <tr><td><strong>L4 — Publication Hold</strong></td><td>Supreme Quorum fails</td><td>External academic review commissioned (30 days)</td></tr>
+      <tr><td><strong>L5 — Constitutional Review</strong></td><td>Dispute reveals constitutional gap</td><td>Tier 5 amendment process (97/108 required; no time limit)</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:16px;"><strong>Challenge Protocol:</strong> Any node may challenge a publication during Review. A challenge becomes blocking if 38+ nodes (≥35%) vote to sustain it. The authoring node has 24–72 hours to respond substantively before voting proceeds.</p>
+</section>
+
+<div class="part-div" id="part4"><span class="part-num">PART IV</span><div class="part-title">DEPLOYMENT AND OPERATIONS</div></div>
+
+<section id="ch10">
+  <div class="section-tag">CHAPTER 10</div>
+  <h2>Geographic Distribution and Language Coverage</h2>
+  <table class="geo-tbl">
+    <thead><tr><th>Region</th><th>Anchor</th><th>Regional</th><th>Specialist</th><th>Total</th><th>% Network</th></tr></thead>
+    <tbody>
+      <tr><td>East Asia + Pacific</td><td>2</td><td>10</td><td>2</td><td>14</td><td>13.0%</td></tr>
+      <tr><td>Southeast Asia</td><td>1</td><td>8</td><td>2</td><td>11</td><td>10.2%</td></tr>
+      <tr><td>South Asia</td><td>1</td><td>6</td><td>1</td><td>8</td><td>7.4%</td></tr>
+      <tr><td>Central + West Asia</td><td>1</td><td>6</td><td>2</td><td>9</td><td>8.3%</td></tr>
+      <tr><td>Europe</td><td>2</td><td>12</td><td>6</td><td>20</td><td>18.5%</td></tr>
+      <tr><td>Sub-Saharan Africa</td><td>1</td><td>8</td><td>2</td><td>11</td><td>10.2%</td></tr>
+      <tr><td>MENA</td><td>1</td><td>6</td><td>2</td><td>9</td><td>8.3%</td></tr>
+      <tr><td>North America</td><td>2</td><td>8</td><td>4</td><td>14</td><td>13.0%</td></tr>
+      <tr><td>Latin America</td><td>1</td><td>6</td><td>2</td><td>9</td><td>8.3%</td></tr>
+      <tr><td>Island / Maritime</td><td>0</td><td>2</td><td>1</td><td>3</td><td>2.8%</td></tr>
+      <tr style="font-weight:600;background:rgba(201,168,76,0.05)"><td>TOTAL</td><td>12</td><td>72</td><td>24</td><td>108</td><td>100%</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:12px;"><strong>Constraint:</strong> No single political jurisdiction controls more than 12% of nodes (≤13 nodes). 24 major world languages required with ≥85% performance parity vs. English baseline by 2030.</p>
+</section>
+
+<section id="ch11">
+  <div class="section-tag">CHAPTER 11</div>
+  <h2>2030 Deployment — Phased Rollout</h2>
+  <div class="phase-grid">
+    <div class="phase-card">
+      <div class="phase-label">PHASE 0 · 2026–2027</div>
+      <div class="phase-name">Seed Node</div>
+      <div class="phase-nodes">1</div>
+      <div class="phase-desc">Singapore primary node. Full knowledge base. Consensus protocol development. Constitutional framework finalised.</div>
+    </div>
+    <div class="phase-card">
+      <div class="phase-label">PHASE 1 · 2027–2028</div>
+      <div class="phase-name">Anchor Network</div>
+      <div class="phase-nodes">12</div>
+      <div class="phase-desc">All 12 Anchor Nodes operational. BFT consensus functional. Tier 1–3 publications begin. Hardware Security Module keys generated.</div>
+    </div>
+    <div class="phase-card">
+      <div class="phase-label">PHASE 2 · 2028–2029</div>
+      <div class="phase-name">Regional Expansion</div>
+      <div class="phase-nodes">48</div>
+      <div class="phase-desc">3 Regional clusters deployed (36 nodes). Geographic diversity achieved. Multilingual capability tested. Tier 4 publications begin.</div>
+    </div>
+    <div class="phase-card">
+      <div class="phase-label">PHASE 3 · 2029–2030</div>
+      <div class="phase-name">Full Network</div>
+      <div class="phase-nodes">108</div>
+      <div class="phase-desc">All 108 nodes operational. Full language coverage. Bodhisattva-ASI deployed at Anchor Nodes. Tier 5 constitutional amendments now possible.</div>
+    </div>
+  </div>
+</section>
+
+<section id="verdict">
+  <div class="section-tag">OPERATIONAL STATUS</div>
+  <h2>Current Network State — 2026</h2>
+  <div class="assessment">
+    <h3>📡 STUPA NETWORK STATUS</h3>
+    <div class="verdict-line"><span class="vi">🌱</span><span><strong>PHASE 0 — SEED NODE ACTIVE</strong> — CivilisationOS primary node operational in Singapore. Claude Code acting as Chief Clerk 2IC. Full knowledge base: 64 RAGs, ~1.9M chunks.</span></div>
+    <div class="verdict-line"><span class="vi">⚙️</span><span><strong>CONSENSUS PROTOCOL:</strong> In design phase. PBFT adaptation specification complete (this document). Implementation target: Phase 1 (2027).</span></div>
+    <div class="verdict-line"><span class="vi">🔮</span><span><strong>BODHISATTVA-ASI STATUS:</strong> Primary candidate: Kimi 3 (Moonshot AI). Open-source, multilingual, constitutionally fine-tunable. Deployment target: 2030 (Phase 3 Anchor Nodes).</span></div>
+    <div class="verdict-line"><span class="vi">🌐</span><span><strong>NODE RECRUITMENT:</strong> Not yet begun. Phase 1 Anchor Nodes require institutional partners across 12 jurisdictions. Prerequisite: WP-013 (Stakeholder Engagement Strategy) completion.</span></div>
+    <div class="verdict-line"><span class="vi">📜</span><span><strong>CONSTITUTIONAL READINESS:</strong> Seven Constraints formalised (WP-005). Quorum tiers specified (this document). Constitutional amendments require 97/108 — practically irreversible once encoded.</span></div>
+    <div class="verdict-line"><span class="vi">🎯</span><span><strong>2030 MISSION:</strong> 108 jewels of Indra's Net, live and mutually reflecting. No single point of failure. No single jurisdiction of capture. No single operator of unilateral publication. The Foundation, distributed.</span></div>
+  </div>
+</section>
+
+<footer>
+  <div class="logo">─── BLUE LOTUS INTELLIGENCE ───</div>
+  <p>CivilisationOS Working Paper WP-009 · The 108-Node Governance Protocol · Singapore 2026</p>
+  <p style="margin-top:8px;">n=108 · f_max=35 · q=57 · Byzantine Fault Tolerant · Indra's Net Architecture</p>
+  <p style="margin-top:8px;font-size:12px;">bluelotus1618.substack.com · Foundation Thesis Pipeline 2026–2028</p>
+</footer>
+</div>
+
+<script>
+// ── CANVAS — 108 animated nodes ──
+const canvas=document.getElementById('net-canvas');
+const ctx=canvas.getContext('2d');
+let W,H,nodes108=[],t=0;
+
+function resize(){W=canvas.width=canvas.parentElement.offsetWidth||window.innerWidth;H=canvas.height=canvas.parentElement.offsetHeight||window.innerHeight;build108();}
+
+function build108(){
+  nodes108=[];
+  const cx=W/2,cy=H/2;
+  // Anchor nodes: 12 in inner ring
+  for(let i=0;i<12;i++){
+    const a=i*Math.PI*2/12-Math.PI/2;
+    const r=Math.min(W,H)*0.18;
+    nodes108.push({x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r,vx:(Math.random()-.5)*.15,vy:(Math.random()-.5)*.15,tier:1,r:4,baseX:cx+Math.cos(a)*r,baseY:cy+Math.sin(a)*r,phase:Math.random()*Math.PI*2});
+  }
+  // Regional nodes: 72 in middle+outer rings
+  for(let i=0;i<72;i++){
+    const a=i*Math.PI*2/72+Math.PI/24;
+    const ring=i<36?0.33:0.47;
+    const r=Math.min(W,H)*ring;
+    nodes108.push({x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r,vx:(Math.random()-.5)*.1,vy:(Math.random()-.5)*.1,tier:2,r:2.5,baseX:cx+Math.cos(a)*r,baseY:cy+Math.sin(a)*r,phase:Math.random()*Math.PI*2});
+  }
+  // Specialist nodes: 24 scattered
+  for(let i=0;i<24;i++){
+    const a=i*Math.PI*2/24+Math.PI/12;
+    const r=Math.min(W,H)*0.28;
+    nodes108.push({x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r,vx:(Math.random()-.5)*.12,vy:(Math.random()-.5)*.12,tier:3,r:3,baseX:cx+Math.cos(a)*r,baseY:cy+Math.sin(a)*r,phase:Math.random()*Math.PI*2});
+  }
+}
+
+function drawNet(){
+  ctx.fillStyle='rgba(4,16,42,0.12)';ctx.fillRect(0,0,W,H);t+=0.008;
+  // Gentle orbital motion
+  nodes108.forEach(n=>{
+    n.x=n.baseX+Math.cos(t*0.7+n.phase)*4;
+    n.y=n.baseY+Math.sin(t*0.5+n.phase)*3;
+  });
+  // Connections between tier1 nodes (denser)
+  for(let i=0;i<12;i++){
+    for(let j=i+1;j<12;j++){
+      const a=nodes108[i],b=nodes108[j];
+      ctx.beginPath();ctx.strokeStyle=`rgba(201,168,76,${0.08+0.04*Math.sin(t+i)})`;ctx.lineWidth=.5;ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+    }
+  }
+  // Sample connections between tier2 and nearest tier1
+  nodes108.slice(12,84).forEach((n,i)=>{
+    const anchor=nodes108[i%12];
+    ctx.beginPath();ctx.strokeStyle='rgba(39,174,96,0.04)';ctx.lineWidth=.3;ctx.moveTo(n.x,n.y);ctx.lineTo(anchor.x,anchor.y);ctx.stroke();
+  });
+  // Draw nodes
+  nodes108.forEach(n=>{
+    ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);
+    ctx.globalAlpha=0.8;
+    ctx.fillStyle=n.tier===1?'#C9A84C':n.tier===2?'#27AE60':'#8E44AD';
+    ctx.fill();ctx.globalAlpha=1;
+    if(n.tier===1){
+      ctx.beginPath();ctx.arc(n.x,n.y,n.r+3,0,Math.PI*2);
+      ctx.strokeStyle=`rgba(201,168,76,${0.2+0.1*Math.sin(t*2+n.phase)})`;ctx.lineWidth=1;ctx.stroke();
+    }
+  });
+  requestAnimationFrame(drawNet);
+}
+window.addEventListener('resize',resize);resize();drawNet();
+
+// ── INDRA'S NET SVG ──
+const svgLines=document.getElementById('net-lines');
+const svgNodes=document.getElementById('net-nodes');
+const svgPoints=[];
+const svgCx=200,svgCy=205;
+// 12 inner, 18 middle, 12 outer
+const rings=[[0.12,12],[0.22,18],[0.32,12]];
+rings.forEach(([rf,count])=>{
+  for(let i=0;i<count;i++){
+    const a=i*Math.PI*2/count-Math.PI/2;
+    svgPoints.push({x:svgCx+Math.cos(a)*rf*380,y:svgCy+Math.sin(a)*rf*380});
+  }
+});
+// Draw some connections
+for(let i=0;i<12;i++){
+  for(let j=i+1;j<12;j++){
+    const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1',svgPoints[i].x);line.setAttribute('y1',svgPoints[i].y);
+    line.setAttribute('x2',svgPoints[j].x);line.setAttribute('y2',svgPoints[j].y);
+    line.setAttribute('stroke','rgba(201,168,76,0.15)');line.setAttribute('stroke-width','0.5');
+    svgLines.appendChild(line);
+  }
+}
+svgPoints.forEach((p,i)=>{
+  const tier=i<12?1:i<30?2:3;
+  const circle=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  circle.setAttribute('cx',p.x);circle.setAttribute('cy',p.y);
+  circle.setAttribute('r',tier===1?5:tier===2?3:4);
+  circle.setAttribute('fill',tier===1?'#C9A84C':tier===2?'#27AE60':'#8E44AD');
+  circle.setAttribute('opacity','0.9');
+  svgNodes.appendChild(circle);
+});
+
+// ── QUORUM BARS ──
+const qObs=new IntersectionObserver(entries=>{
+  entries.forEach(en=>{
+    if(en.isIntersecting){
+      en.target.querySelectorAll('.q-bar-fill[data-w]').forEach(bar=>{bar.style.width=bar.dataset.w+'%';});
+      qObs.unobserve(en.target);
+    }
+  });
+},{threshold:.2});
+const qGrid=document.getElementById('quorum-grid');
+if(qGrid)qObs.observe(qGrid);
+
+// ── SIDEBAR TOC ──
+const sections=document.querySelectorAll('section[id],.part-div[id]');
+const links=document.querySelectorAll('.toc-link[href^="#"]');
+const tocObs=new IntersectionObserver(entries=>{
+  entries.forEach(en=>{
+    if(en.isIntersecting){
+      links.forEach(l=>l.classList.remove('active'));
+      const a=document.querySelector(`.toc-link[href="#${en.target.id}"]`);
+      if(a)a.classList.add('active');
+    }
+  });
+},{rootMargin:'-20% 0px -60% 0px'});
+sections.forEach(s=>tocObs.observe(s));
+</script>
+</body>
+</html>
